@@ -189,6 +189,36 @@
       font-weight: 700;
     }
 
+    /* Card avvio seduta */
+    .start-card {
+      background: var(--surf-1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .start-card-title { font-size: 16px; font-weight: 700; color: var(--on-surf); margin: 0; }
+    .start-card-sub { font-size: 12px; color: var(--on-surf-var); }
+    .workout-locked { opacity: 0.55; pointer-events: none; user-select: none; }
+
+    .hist-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 500; }
+    .del-btn {
+      border: 0;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.14);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .del-btn:active { transform: scale(0.95); }
+
     /* Card OLED (-10% spazi tra esercizi e riquadri interni) */
     .card {
       background: var(--surf-1);
@@ -524,6 +554,7 @@
         <button type="button" data-mode="auto">Auto</button>
       </div>
 
+      <div id="startCardWrap"></div>
       <div id="exContainer"></div>
 
       <div class="card">
@@ -635,7 +666,7 @@
 
   <script>
     const KEY = 'palestra_gemini_muse_v3';
-    const SESSION_KEY = 'palestra_session_start_v5';
+    const SESSION_KEY = 'palestra_session_start_v6';
     const CIRC = 150.8;
 
     const DEFAULT_ROUTINES = {
@@ -667,6 +698,8 @@
       nextCycle: 'A',
       soundEnabled: true,
       keepScreenOn: false,
+      sessionActive: false,
+      sessionStartedAt: null,
       routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)),
       completed: {},
       history: []
@@ -678,25 +711,33 @@
     let wakeLock = null;
     const timer = { running: false, totalMs: 0, remainingMs: 0, endAt: 0, title: 'Recupero', id: null };
 
-    function ensureSessionStart() {
-      try {
-        if (!sessionStorage.getItem(SESSION_KEY)) {
-          sessionStorage.setItem(SESSION_KEY, String(Date.now()));
-        }
-      } catch {}
+    function startWorkoutSession() {
+      unlockAudio();
+      state.sessionActive = true;
+      state.sessionStartedAt = Date.now();
+      try { sessionStorage.setItem(SESSION_KEY, String(state.sessionStartedAt)); } catch {}
+      saveState();
+      updateSessionTimer();
+      renderWorkout();
+      toast(`Seduta ${activeRoutine()} avviata`);
     }
 
     function resetSessionStart() {
-      try { sessionStorage.setItem(SESSION_KEY, String(Date.now())); } catch {}
+      state.sessionActive = false;
+      state.sessionStartedAt = null;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+      saveState();
       updateSessionTimer();
     }
 
     function updateSessionTimer() {
       const el = document.getElementById('sessionTimer');
       if (!el) return;
-      let start = Date.now();
-      try { start = Number(sessionStorage.getItem(SESSION_KEY)) || start; } catch {}
-      const sec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+      if (!state.sessionActive || !state.sessionStartedAt) {
+        el.textContent = '--:--:--';
+        return;
+      }
+      const sec = Math.max(0, Math.floor((Date.now() - Number(state.sessionStartedAt)) / 1000));
       const h = String(Math.floor(sec / 3600)).padStart(2, '0');
       const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
@@ -877,7 +918,25 @@
         b.classList.toggle('active', state.mode === 'auto' ? m === 'auto' : m === state.selectedRoutine);
       });
 
+      const startWrap = document.getElementById('startCardWrap');
       const wrap = document.getElementById('exContainer');
+      const list = state.routines[k] || [];
+      const estMin = Math.max(15, Math.round(list.reduce((a, e) => a + (Number(e.sets) || 0) * ((Number(e.rest) || 90) / 60 + 0.5), 0)));
+
+      if (!state.sessionActive) {
+        startWrap.innerHTML = `
+          <div class="start-card">
+            <div class="start-card-title">Pronto per la Seduta ${k}?</div>
+            <div class="start-card-sub">${list.length} esercizi · tempo stimato ~${estMin} min</div>
+            <button class="btn-filled" id="startWorkoutBtn" type="button">▶ Avvia allenamento</button>
+          </div>
+        `;
+        document.getElementById('startWorkoutBtn').onclick = startWorkoutSession;
+        wrap.classList.add('workout-locked');
+      } else {
+        startWrap.innerHTML = '';
+        wrap.classList.remove('workout-locked');
+      }
       wrap.innerHTML = '';
 
       (state.routines[k] || []).forEach((ex, i) => {
@@ -1100,8 +1159,19 @@
       el.innerHTML = state.history.map(h => {
         const d = new Date(h.date).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
         const line = (h.exercises || []).map(e => `${e.name}: ${e.unit === 'elastico' ? 'elastico' : e.weight + ' ' + e.unit}`).join(' · ');
-        return `<div class="hist-row"><div style="display:flex;justify-content:space-between;font-weight:500;"><span>Seduta ${h.routine} · ${d}</span><span>${h.kcal ?? '—'} kcal</span></div><div style="font-size:12px;color:var(--on-surf-var);margin-top:4px;">${line}</div>${h.notes ? `<div style="font-size:12px;color:var(--tert);margin-top:4px;">${h.notes}</div>` : ''}</div>`;
+        return `<div class="hist-row"><div class="hist-row-top"><span>Seduta ${h.routine} · ${d} · ${h.kcal ?? '—'} kcal</span><button class="del-btn" type="button" data-del-id="${h.id}">Elimina</button></div><div style="font-size:12px;color:var(--on-surf-var);margin-top:4px;">${line}</div>${h.notes ? `<div style="font-size:12px;color:var(--tert);margin-top:4px;">${h.notes}</div>` : ''}</div>`;
       }).join('');
+
+      el.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.onclick = () => {
+          const targetId = String(btn.getAttribute('data-del-id'));
+          state.history = state.history.filter(item => String(item.id) !== targetId);
+          saveState();
+          renderHistory();
+          drawProgressChart();
+          toast('Allenamento eliminato da storico e grafici');
+        };
+      });
     }
 
     document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
@@ -1175,7 +1245,6 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
-    ensureSessionStart();
     updateSessionTimer();
     setInterval(updateSessionTimer, 1000);
     renderWorkout();
