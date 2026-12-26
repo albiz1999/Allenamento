@@ -1,1 +1,19 @@
-
+{
+  "name": "Palestra A/B — Material 3",
+  "short_name": "Palestra A/B",
+  "description": "Scheda palestra A/B con timer di recupero sonoro e tracking carichi offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
