@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Palestra A/B — Material 3</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Material Design 3 Dark Theme Tokens (ottimizzati per OLED Samsung A52s) */
+    :root {
+      --md-sys-color-background: #111318;
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-container-low: #191c22;
+      --md-sys-color-surface-container: #1d2026;
+      --md-sys-color-surface-container-high: #282a31;
+      --md-sys-color-surface-container-highest: #33353c;
+      --md-sys-color-on-surface: #e2e2e9;
+      --md-sys-color-on-surface-variant: #c4c6d0;
+      --md-sys-color-primary: #adc6ff;
+      --md-sys-color-on-primary: #002e69;
+      --md-sys-color-primary-container: #284777;
+      --md-sys-color-on-primary-container: #d8e2ff;
+      --md-sys-color-secondary: #bfc6dc;
+      --md-sys-color-on-secondary: #293041;
+      --md-sys-color-secondary-container: #3f4759;
+      --md-sys-color-on-secondary-container: #dbe2f9;
+      --md-sys-color-tertiary: #ddbced;
+      --md-sys-color-on-tertiary: #3f2844;
+      --md-sys-color-outline: #8e9099;
+      --md-sys-color-outline-variant: #44474f;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-surface);
+      font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Top App Bar (M3) */
+    .top-app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--md-sys-color-surface-container);
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-app-bar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .top-app-bar .subtitle {
+      font-size: 12px;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px calc(156px + var(--safe-bottom));
+    }
+
+    body.keyboard-open main {
+      padding-bottom: 45vh;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* M3 Segmented Button */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: var(--md-sys-color-surface-container-low);
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      padding: 12px 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-right: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .segmented button:last-child { border-right: 0; }
+
+    .segmented button.active {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    /* M3 Elevated/Outlined Card */
+    .card {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ex-number {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-sys-color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ex-title {
+      margin: 2px 0 6px;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .badge.highlight {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .badge.rir {
+      background: #352d42;
+      color: var(--md-sys-color-tertiary);
+    }
+
+    /* Riga Carico */
+    .weight-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      font-size: 22px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .weight-input {
+      width: 96px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--md-sys-color-outline);
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-on-surface);
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-label {
+      font-size: 13px;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    /* Chip Serie (touch target >= 48px Android) */
+    .sets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .set-chip {
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .set-chip.done {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-color: var(--md-sys-color-primary);
+    }
+
+    /* Azioni e form */
+    .filled-btn, .tonal-btn, .outlined-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .filled-btn {
+      border: 0;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .tonal-btn {
+      border: 0;
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .outlined-btn {
+      border: 1px solid var(--md-sys-color-outline);
+      background: transparent;
+      color: var(--md-sys-color-primary);
+    }
+
+    input[type="text"], input[type="number"], textarea {
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    .session-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .session-grid textarea {
+      grid-column: 1 / -1;
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    /* Timer Flottante (M3 Floating Sheet) */
+    .floating-timer {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(80px + var(--safe-bottom));
+      z-index: 30;
+      max-width: 656px;
+      margin: 0 auto;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 22px;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(173, 198, 255, 0.35);
+    }
+
+    .floating-timer.visible { display: flex; }
+
+    .timer-meta {
+      min-width: 0;
+    }
+
+    .timer-label {
+      font-size: 11px;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .timer-time {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .timer-actions button {
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    body.keyboard-open .floating-timer,
+    body.keyboard-open .bottom-nav {
+      display: none !important;
+    }
+
+    /* M3 Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--md-sys-color-surface-container);
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+    }
+
+    .nav-item {
+      border: 0;
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-pill {
+      padding: 4px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 17px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .nav-item.active .nav-pill {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    /* Storico */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--md-sys-color-surface-container);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 20px; font-weight: 700; }
+    .stat-lbl { font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 2px; }
+
+    .history-item {
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      padding: 12px 0;
+    }
+
+    .history-item:last-child { border-bottom: 0; }
+
+    .snackbar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--md-sys-color-on-surface);
+      color: var(--md-sys-color-background);
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .snackbar.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="top-app-bar">
+    <div>
+      <h1>Palestra A / B</h1>
+      <div class="subtitle" id="headerSubtitle">Rotazione automatica A-B-A</div>
+    </div>
+    <button class="icon-btn" id="soundToggleBtn" type="button" title="Audio timer" aria-label="Attiva o disattiva suono timer">🔊</button>
+  </header>
+
+  <main>
+    <!-- ALLENAMENTO -->
+    <section id="view-workout" class="view active">
+      <div class="segmented" id="routineSelector">
+        <button type="button" data-mode="A">Seduta A</button>
+        <button type="button" data-mode="B">Seduta B</button>
+        <button type="button" data-mode="auto">Auto</button>
+      </div>
+
+      <div id="exerciseList"></div>
+
+      <div class="card">
+        <div class="ex-title" style="margin-bottom:10px;">Fine allenamento</div>
+        <div class="session-grid">
+          <input type="number" id="kcalInput" inputmode="numeric" min="0" placeholder="Kcal totali (opzionale)" />
+          <button class="filled-btn" id="saveSessionBtn" type="button">Salva seduta</button>
+          <textarea id="notesInput" placeholder="Note sulla seduta (es. sensazioni, gomito, spalla...)"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORICO -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="statCount">0</div>
+            <div class="stat-lbl">Sedute</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statKcal">0</div>
+            <div class="stat-lbl">Kcal totali</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statAvg">0</div>
+            <div class="stat-lbl">Media kcal</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="tonal-btn" id="exportJsonBtn" type="button">Esporta JSON</button>
+          <button class="tonal-btn" id="exportCsvBtn" type="button">Esporta CSV</button>
+          <button class="outlined-btn" id="importJsonBtn" type="button">Importa JSON</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+        </div>
+      </div>
+      <div class="card" id="historyList"></div>
+    </section>
+
+    <!-- IMPOSTAZIONI / TIMER -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="ex-title" style="margin-bottom:8px;">Audio e Vibrazione Timer</div>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--md-sys-color-on-surface-variant);">
+          Su Samsung A52s (Android 14) Chrome blocca i suoni se l'audio non è prima sbloccato con un tocco. Usa il test qui sotto per verificare il volume.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="filled-btn" id="testAlarmBtn" type="button">Prova suono fine pausa</button>
+          <button class="outlined-btn" id="resetDataBtn" type="button">Ripristina scheda iniziale</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ex-title" style="margin-bottom:6px;">Scheda caricata</div>
+        <p style="margin:0; font-size:13px; color:var(--md-sys-color-on-surface-variant);">
+          Basata sulla nota Google Keep <strong>Palestra Gemini/Muse</strong>: Seduta A (8 esercizi) e Seduta B (8 esercizi).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- TIMER DI PAUSA FLOTTANTE -->
+  <div class="floating-timer" id="floatingTimer" role="status" aria-live="polite">
+    <div class="timer-meta">
+      <div class="timer-label" id="timerLabel">Pausa</div>
+      <div class="timer-time" id="timerDisplay">02:30</div>
+    </div>
+    <div class="timer-actions">
+      <button class="tonal-btn" id="timerToggleBtn" type="button">Pausa</button>
+      <button class="tonal-btn" id="timerPlusBtn" type="button">+15s</button>
+      <button class="outlined-btn" id="timerStopBtn" type="button">Stop</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV M3 -->
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button class="nav-item active" type="button" data-tab="workout">
+      <span class="nav-pill">🏋️</span>
+      <span>Allenamento</span>
+    </button>
+    <button class="nav-item" type="button" data-tab="history">
+      <span class="nav-pill">📊</span>
+      <span>Storico</span>
+    </button>
+    <button class="nav-item" type="button" data-tab="settings">
+      <span class="nav-pill">⚙️</span>
+      <span>Audio & Dati</span>
+    </button>
+  </nav>
+
+  <div class="snackbar" id="snackbar"></div>
+
+  <script>
+    const STORAGE_KEY = 'palestra_gemini_muse_v1';
+
+    // Scheda tratta da Google Keep: "Palestra Gemini/Muse"
+    const DEFAULT_ROUTINES = {
+      A: [
+        { id: 'a1', name: 'Squat bilanciere', sets: 4, reps: '6', weight: 35, unit: 'kg per parte', step: 2.5, rir: 'ultima serie RIR 1', rest: 150, restText: "2'30\"-3'" },
+        { id: 'a2', name: 'Panca piana manubri', sets: 3, reps: '10', weight: 20, unit: 'kg per parte', step: 2, rir: 'RIR 1-2', rest: 120, restText: "2'" },
+        { id: 'a3', name: 'Lat machine', sets: 3, reps: '8', weight: 60, unit: 'kg', step: 2.5, rir: 'RIR 1-2', rest: 120, restText: "2'" },
+        { id: 'a4', name: 'Panca inclinata manubri', sets: 3, reps: '8', weight: 20, unit: 'kg per parte', step: 2, rir: 'RIR 1', rest: 90, restText: "1'30\"" },
+        { id: 'a5', name: 'Leg extension', sets: 3, reps: '10', weight: 20, unit: 'kg', step: 2.5, rir: 'RIR 1', rest: 90, restText: "1'30\"" },
+        { id: 'a6', name: 'Alzate laterali al cavo', sets: 3, reps: '8', weight: 15, unit: 'kg', step: 1, rir: 'ultima a cedimento tecnico', rest: 75, restText: "1'-1'30\"" },
+        { id: 'a7', name: 'Tricipiti ai cavi', sets: 3, reps: '10', weight: 15, unit: 'kg', step: 1, rir: 'ultima a cedimento tecnico', rest: 75, restText: "1'-1'30\"" },
+        { id: 'a8', name: 'Curl manubri da seduto', sets: 3, reps: '8', weight: 15, unit: 'kg per parte', step: 1, rir: 'RIR 1', rest: 75, restText: "1'-1'30\"" }
+      ],
+      B: [
+        { id: 'b1', name: 'Stacco da terra', sets: 4, reps: '6', weight: 110, unit: 'kg totali', step: 2.5, rir: 'ultima serie RIR 1', rest: 150, restText: "2'30\"-3'" },
+        { id: 'b2', name: 'Military press manubri alternati', sets: 3, reps: '8', weight: 14, unit: 'kg per parte', step: 1, rir: 'RIR 1-2', rest: 90, restText: "1'30\"" },
+        { id: 'b3', name: 'Rematore con manubrio', sets: 3, reps: '8', weight: 27.5, unit: 'kg', step: 2.5, rir: 'RIR 1-2', rest: 120, restText: "2'" },
+        { id: 'b4', name: 'Chest press', sets: 3, reps: '8', weight: 65, unit: 'kg', step: 2.5, rir: 'RIR 1-2', rest: 90, restText: "1'30\"" },
+        { id: 'b5', name: 'T-bar row', sets: 3, reps: '8', weight: 45, unit: 'kg', step: 2.5, rir: 'RIR 1-2', rest: 120, restText: "2'" },
+        { id: 'b6', name: 'Leg curl', sets: 3, reps: '8', weight: 30, unit: 'kg', step: 2.5, rir: 'RIR 1', rest: 90, restText: "1'30\"" },
+        { id: 'b7', name: 'Curl manubri su panca inclinata', sets: 2, reps: '8', weight: 15, unit: 'kg', step: 1, rir: 'RIR 1', rest: 75, restText: "1'-1'30\"" },
+        { id: 'b8', name: 'Tricipiti con elastico', sets: 2, reps: '15-20', weight: 0, unit: 'elastico', step: 1, rir: 'ultima a cedimento tecnico', rest: 60, restText: "1'" }
+      ]
+    };
+
+    function defaultState() {
+      return {
+        mode: 'auto',
+        selectedRoutine: 'A',
+        nextCycle: 'A',
+        soundEnabled: true,
+        routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)),
+        completed: {},
+        history: []
+      };
+    }
+
+    let state = loadState();
+    let audioCtx = null;
+    let snackbarTimer = null;
+
+    const timer = {
+      running: false,
+      endAt: 0,
+      remainingMs: 0,
+      label: 'Pausa',
+      intervalId: null,
+      wakeLock: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...p,
+          routines: p.routines && p.routines.A && p.routines.B ? p.routines : defaultState().routines,
+          completed: p.completed || {},
+          history: Array.isArray(p.history) ? p.history : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getActiveKey() {
+      return state.mode === 'auto' ? state.nextCycle : state.selectedRoutine;
+    }
+
+    function showSnackbar(msg) {
+      const el = document.getElementById('snackbar');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(snackbarTimer);
+      snackbarTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // Audio sbloccabile al primo tap su Android Chrome
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch {}
+    }
+
+    function playBeepSequence() {
+      if (!state.soundEnabled) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 350]);
+      } catch {}
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [880, 1046.5, 1318.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.22 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.19);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.22);
+          osc.stop(now + idx * 0.22 + 0.2);
+        });
+      } catch {}
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !timer.wakeLock) {
+          timer.wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (timer.wakeLock) {
+          timer.wakeLock.release();
+          timer.wakeLock = null;
+        }
+      } catch {}
+    }
+
+    function formatMs(ms) {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function startTimer(seconds, label) {
+      unlockAudio();
+      timer.label = label || 'Pausa';
+      timer.remainingMs = seconds * 1000;
+      timer.endAt = Date.now() + timer.remainingMs;
+      timer.running = true;
+      requestWakeLock();
+      clearInterval(timer.intervalId);
+      timer.intervalId = setInterval(tickTimer, 200);
+      tickTimer();
+    }
+
+    function tickTimer() {
+      const box = document.getElementById('floatingTimer');
+      if (!timer.running && timer.remainingMs <= 0) {
+        box.classList.remove('visible');
+        return;
+      }
+      const left = timer.running ? Math.max(0, timer.endAt - Date.now()) : timer.remainingMs;
+      document.getElementById('timerLabel').textContent = timer.label;
+      document.getElementById('timerDisplay').textContent = formatMs(left);
+      document.getElementById('timerToggleBtn').textContent = timer.running ? 'Pausa' : 'Riprendi';
+      box.classList.add('visible');
+
+      if (timer.running && left <= 0) {
+        stopTimer();
+        playBeepSequence();
+        showSnackbar('⏰ Pausa terminata!');
+      }
+    }
+
+    function stopTimer() {
+      timer.running = false;
+      timer.remainingMs = 0;
+      clearInterval(timer.intervalId);
+      releaseWakeLock();
+      document.getElementById('floatingTimer').classList.remove('visible');
+    }
+
+    function renderWorkout() {
+      const key = getActiveKey();
+      const list = state.routines[key] || [];
+      document.getElementById('headerSubtitle').textContent =
+        `Seduta ${key} attiva • Prossima auto: ${state.nextCycle}`;
+      document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+      document.querySelectorAll('#routineSelector button').forEach(btn => {
+        const m = btn.dataset.mode;
+        btn.classList.toggle('active', state.mode === 'auto' ? m === 'auto' : m === state.selectedRoutine);
+      });
+
+      const container = document.getElementById('exerciseList');
+      container.innerHTML = '';
+
+      list.forEach((ex, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        header.innerHTML = `
+          <div>
+            <div class="ex-number">Esercizio ${index + 1}</div>
+            <h2 class="ex-title">${ex.name}</h2>
+            <div class="badges">
+              <span class="badge highlight">${ex.sets} × ${ex.reps}</span>
+              <span class="badge">Rec ${ex.restText}</span>
+              <span class="badge rir">${ex.rir}</span>
+            </div>
+          </div>
+        `;
+        card.appendChild(header);
+
+        if (ex.unit !== 'elastico') {
+          const wRow = document.createElement('div');
+          wRow.className = 'weight-row';
+
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.className = 'step-btn';
+          minus.textContent = '−';
+          minus.addEventListener('click', () => updateWeight(key, ex.id, Number(ex.weight) - (ex.step || 2.5)));
+
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.inputMode = 'decimal';
+          input.step = '0.5';
+          input.className = 'weight-input';
+          input.value = ex.weight;
+          input.addEventListener('change', () => updateWeight(key, ex.id, Number(input.value) || 0));
+
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.className = 'step-btn';
+          plus.textContent = '+';
+          plus.addEventListener('click', () => updateWeight(key, ex.id, Number(ex.weight) + (ex.step || 2.5)));
+
+          const unit = document.createElement('span');
+          unit.className = 'unit-label';
+          unit.textContent = ex.unit;
+
+          wRow.append(minus, input, plus, unit);
+          card.appendChild(wRow);
+        }
+
+        const setsGrid = document.createElement('div');
+        setsGrid.className = 'sets-grid';
+        for (let s = 1; s <= ex.sets; s++) {
+          const cKey = `${key}_${ex.id}_${s}`;
+          const done = Boolean(state.completed[cKey]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `set-chip ${done ? 'done' : ''}`;
+          btn.textContent = `${done ? '✓' : '○'} Serie ${s}`;
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            state.completed[cKey] = !done;
+            saveState();
+            renderWorkout();
+            if (!done) {
+              startTimer(ex.rest, `${ex.name} • Rec S${s}`);
+            }
+          });
+          setsGrid.appendChild(btn);
+        }
+
+        card.appendChild(setsGrid);
+        container.appendChild(card);
+      });
+    }
+
+    function updateWeight(key, exId, val) {
+      const target = (state.routines[key] || []).find(e => e.id === exId);
+      if (!target) return;
+      target.weight = Math.max(0, Math.round(val * 100) / 100);
+      saveState();
+      renderWorkout();
+    }
+
+    function saveSession() {
+      const key = getActiveKey();
+      const kcalRaw = document.getElementById('kcalInput').value.trim();
+      const kcal = kcalRaw === '' ? null : Math.max(0, Number(kcalRaw) || 0);
+      const notes = document.getElementById('notesInput').value.trim();
+
+      state.history.unshift({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        routine: key,
+        kcal,
+        notes,
+        exercises: (state.routines[key] || []).map(e => ({
+          name: e.name,
+          sets: e.sets,
+          reps: e.reps,
+          weight: e.weight,
+          unit: e.unit
+        }))
+      });
+
+      state.completed = {};
+      if (state.mode === 'auto') {
+        state.nextCycle = key === 'A' ? 'B' : 'A';
+      }
+      document.getElementById('kcalInput').value = '';
+      document.getElementById('notesInput').value = '';
+      stopTimer();
+      saveState();
+      renderWorkout();
+      showSnackbar(`Seduta ${key} salvata nello storico`);
+    }
+
+    function renderHistory() {
+      const count = state.history.length;
+      const kcals = state.history.map(h => h.kcal).filter(v => typeof v === 'number');
+      const total = kcals.reduce((a, b) => a + b, 0);
+      const avg = kcals.length ? Math.round(total / kcals.length) : 0;
+
+      document.getElementById('statCount').textContent = count;
+      document.getElementById('statKcal').textContent = total;
+      document.getElementById('statAvg').textContent = avg;
+
+      const list = document.getElementById('historyList');
+      if (!count) {
+        list.innerHTML = '<div style="font-size:14px; color:var(--md-sys-color-on-surface-variant);">Nessuna seduta salvata finora.</div>';
+        return;
+      }
+
+      list.innerHTML = state.history.map(h => {
+        const dt = new Date(h.date).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const summary = (h.exercises || [])
+          .map(e => `${e.name}: ${e.unit === 'elastico' ? 'elastico' : e.weight + ' ' + e.unit}`)
+          .join(' • ');
+        return `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between; font-weight:500; font-size:15px;">
+              <span>Seduta ${h.routine} — ${dt}</span>
+              <span>${h.kcal != null ? h.kcal + ' kcal' : '—'}</span>
+            </div>
+            <div style="font-size:12px; color:var(--md-sys-color-on-surface-variant); margin-top:4px; line-height:1.4;">${summary}</div>
+            ${h.notes ? `<div style="font-size:12px; margin-top:4px; color:var(--md-sys-color-tertiary);">${h.notes}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Gestione tastiera virtuale Android
+    const isInput = el => el instanceof HTMLElement && el.matches('input, textarea, select');
+    document.addEventListener('focusin', e => {
+      if (isInput(e.target)) {
+        document.body.classList.add('keyboard-open');
+        setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 200);
+      }
+    });
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        if (!isInput(document.activeElement)) document.body.classList.remove('keyboard-open');
+      }, 120);
+    });
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b === btn));
+        if (tab === 'history') renderHistory();
+      });
+    });
+
+    // Selettore A/B/Auto
+    document.querySelectorAll('#routineSelector button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.mode;
+        if (m === 'auto') state.mode = 'auto';
+        else { state.mode = 'manual'; state.selectedRoutine = m; }
+        saveState();
+        renderWorkout();
+      });
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      renderWorkout();
+      if (state.soundEnabled) playBeepSequence();
+    });
+
+    document.getElementById('testAlarmBtn').addEventListener('click', () => {
+      state.soundEnabled = true;
+      saveState();
+      renderWorkout();
+      playBeepSequence();
+      showSnackbar('Suono e vibrazione testati');
+    });
+
+    document.getElementById('saveSessionBtn').addEventListener('click', saveSession);
+
+    document.getElementById('timerToggleBtn').addEventListener('click', () => {
+      if (timer.running) {
+        timer.remainingMs = Math.max(0, timer.endAt - Date.now());
+        timer.running = false;
+        clearInterval(timer.intervalId);
+        releaseWakeLock();
+      } else {
+        timer.endAt = Date.now() + timer.remainingMs;
+        timer.running = true;
+        requestWakeLock();
+        timer.intervalId = setInterval(tickTimer, 200);
+      }
+      tickTimer();
+    });
+
+    document.getElementById('timerPlusBtn').addEventListener('click', () => {
+      if (timer.running) timer.endAt += 15000;
+      else timer.remainingMs += 15000;
+      tickTimer();
+    });
+
+    document.getElementById('timerStopBtn').addEventListener('click', stopTimer);
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      downloadFile('palestra-backup.json', JSON.stringify(state, null, 2), 'application/json');
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = ['data,seduta,kcal,esercizio,serie,reps,carico,unita,note'];
+      state.history.forEach(h => {
+        (h.exercises || []).forEach(e => {
+          rows.push([h.date, h.routine, h.kcal ?? '', e.name, e.sets, e.reps, e.weight, e.unit, h.notes || '']
+            .map(v => `"${String(v).replaceAll('"', '""')}"`).join(','));
+        });
+      });
+      downloadFile('palestra-storico.csv', rows.join('\n'), 'text/csv;charset=utf-8');
+    });
+
+    const importInput = document.getElementById('importFileInput');
+    document.getElementById('importJsonBtn').addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', async () => {
+      const f = importInput.files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        state = { ...defaultState(), ...parsed };
+        saveState();
+        renderWorkout();
+        renderHistory();
+        showSnackbar('Backup importato');
+      } catch {
+        showSnackbar('File JSON non valido');
+      }
+      importInput.value = '';
+    });
+
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      state = defaultState();
+      saveState();
+      stopTimer();
+      renderWorkout();
+      renderHistory();
+      showSnackbar('Scheda ripristinata ai valori iniziali');
+    });
+
+    // Registrazione Service Worker per uso offline su GitHub Pages
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderWorkout();
+  </script>
+</body>
+</html>
